@@ -64,6 +64,9 @@ class _TvScreenState extends ConsumerState<TvScreen> {
                             tickets: state.board.preparing,
                             ready: false,
                             now: state.now,
+                            moreText: state.board.preparingMore > 0
+                                ? l10n.tvMoreTickets(state.board.preparingMore)
+                                : null,
                           ),
                         ),
                         Expanded(
@@ -75,6 +78,9 @@ class _TvScreenState extends ConsumerState<TvScreen> {
                             tickets: state.board.ready,
                             ready: true,
                             now: state.now,
+                            moreText: state.board.readyMore > 0
+                                ? l10n.tvMoreTickets(state.board.readyMore)
+                                : null,
                           ),
                         ),
                       ],

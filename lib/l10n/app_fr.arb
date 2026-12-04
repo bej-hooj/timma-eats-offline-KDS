@@ -150,6 +150,11 @@
   "@tvEmptyPreparing": {
     "description": "Shown in the preparing column when it is empty."
   },
+  "tvMoreTickets": "+ {count} autres",
+  "@tvMoreTickets": {
+    "description": "Under a TV column holding more orders than it can draw.",
+    "placeholders": {"count": {"type": "int"}}
+  },
   "tvOffline": "Hors ligne",
   "@tvOffline": {
     "description": "Badge when the TV has lost the borne."

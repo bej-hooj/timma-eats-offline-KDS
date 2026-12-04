@@ -263,6 +263,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tvEmptyPreparing => 'Aucune commande en cours';
 
   @override
+  String tvMoreTickets(int count) {
+    return '+ $count autres';
+  }
+
+  @override
   String get tvOffline => 'Hors ligne';
 
   @override

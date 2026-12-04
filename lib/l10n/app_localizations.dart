@@ -542,6 +542,12 @@ abstract class AppLocalizations {
   /// **'Aucune commande en cours'**
   String get tvEmptyPreparing;
 
+  /// Under a TV column holding more orders than it can draw.
+  ///
+  /// In fr, this message translates to:
+  /// **'+ {count} autres'**
+  String tvMoreTickets(int count);
+
   /// Badge when the TV has lost the borne.
   ///
   /// In fr, this message translates to:

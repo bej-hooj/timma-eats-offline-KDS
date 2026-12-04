@@ -11,6 +11,8 @@ class TvBoard {
   const TvBoard({
     this.preparing = const <TvTicket>[],
     this.ready = const <TvTicket>[],
+    this.preparingMore = 0,
+    this.readyMore = 0,
   });
 
   static const TvBoard empty = TvBoard();
@@ -20,6 +22,14 @@ class TvBoard {
 
   /// Newest first — the one a customer is looking for is on top.
   final List<TvTicket> ready;
+
+  /// Tickets past [TvRules.maxPerColumn] that are NOT drawn. Rush audit
+  /// 2026-12-04: the 13th order simply vanished, and a customer holding that
+  /// slip had no way to know the screen was full rather than their order lost.
+  final int preparingMore;
+
+  /// Same, for « Prêt » (the oldest ready ones drop off first).
+  final int readyMore;
 
   /// Builds the board from the store's open orders.
   ///
@@ -67,8 +77,13 @@ class TvBoard {
         for (final PosOrder o in ready.take(TvRules.maxPerColumn))
           _ticket(o, TvColumn.ready, linesOf(o.clientId)),
       ],
+      preparingMore: _hidden(preparing.length),
+      readyMore: _hidden(ready.length),
     );
   }
+
+  static int _hidden(int count) =>
+      count > TvRules.maxPerColumn ? count - TvRules.maxPerColumn : 0;
 
   /// True while [ticket] became ready less than [TvRules.highlightFor] ago.
   static bool isHighlighted(TvTicket ticket, DateTime now) =>

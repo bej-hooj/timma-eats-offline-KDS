@@ -81,6 +81,19 @@ void main() {
     expect(b.ready, hasLength(TvRules.maxPerColumn));
     expect(b.ready.first.clientId, 'r${TvRules.maxPerColumn + 2}');
     expect(b.ready.map((TvTicket t) => t.clientId), isNot(contains('r0')));
+    // The three that fell off are COUNTED, so the screen can say so.
+    expect(b.readyMore, 3);
+    expect(b.preparingMore, 0);
+  });
+
+  test('a rush of 40 orders in preparation draws 12 and counts the other 28', () {
+    final TvBoard b = project(<PosOrder>[
+      for (int i = 0; i < 40; i++)
+        order('p$i', number: i + 1, placed: t0.add(Duration(seconds: i))),
+    ]);
+    expect(b.preparing, hasLength(TvRules.maxPerColumn));
+    expect(b.preparing.first.clientId, 'p0');
+    expect(b.preparingMore, 40 - TvRules.maxPerColumn);
   });
 
   test('a kiosk ticket without a printed code never shows the daily code', () {

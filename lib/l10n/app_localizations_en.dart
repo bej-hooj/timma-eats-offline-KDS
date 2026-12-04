@@ -262,6 +262,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvEmptyPreparing => 'No order in progress';
 
   @override
+  String tvMoreTickets(int count) {
+    return '+ $count more';
+  }
+
+  @override
   String get tvOffline => 'Offline';
 
   @override

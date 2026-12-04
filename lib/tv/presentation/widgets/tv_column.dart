@@ -15,6 +15,7 @@ class TvColumnView extends StatelessWidget {
     required this.tickets,
     required this.ready,
     required this.now,
+    this.moreText,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class TvColumnView extends StatelessWidget {
   final List<TvTicket> tickets;
   final bool ready;
   final DateTime now;
+
+  /// « + 8 autres » when the column holds more than it draws; null otherwise.
+  final String? moreText;
 
   /// Up to [_fewTickets] numbers: 2 per row, drawn bigger (the usual case —
   /// a customer reads their number from across the room). More: 3 per row,
@@ -45,7 +49,8 @@ class TvColumnView extends StatelessWidget {
         builder: (BuildContext context, BoxConstraints box) {
           final double gap = box.maxWidth * 0.025;
           final double titleSize = box.maxHeight * 0.075;
-          final double gridHeight = box.maxHeight - titleSize * 2.2 - gap * 2;
+          final double moreHeight = moreText == null ? 0 : titleSize * 0.9;
+          final double gridHeight = box.maxHeight - titleSize * 2.2 - gap * 2 - moreHeight;
           final int perRow = tickets.length <= _fewTickets ? _perRowFew : _perRowMany;
           final int rows = (tickets.length / perRow).ceil().clamp(_minRows, TvRules.maxPerColumn ~/ perRow);
           final double tileW = (box.maxWidth - gap * (perRow + 1)) / perRow;
@@ -94,6 +99,22 @@ class TvColumnView extends StatelessWidget {
                           ],
                         ),
                 ),
+                if (moreText != null)
+                  SizedBox(
+                    height: moreHeight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        moreText!,
+                        key: const ValueKey<String>('tv-column-more'),
+                        style: TextStyle(
+                          color: foreground.withValues(alpha: 0.85),
+                          fontSize: titleSize * 0.6,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           );

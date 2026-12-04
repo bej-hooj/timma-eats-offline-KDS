@@ -83,6 +83,18 @@ void main() {
     });
   }
 
+  for (final Size size in const <Size>[Size(1920, 1080), Size(1280, 720)]) {
+    testWidgets('a rush says how many are not drawn, without overflow at $size', (WidgetTester tester) async {
+      for (int i = 0; i < 40; i++) {
+        put(order('p$i', number: i + 1, placed: t0.add(Duration(seconds: i))), <PosOrderLine>[line('Ndolé', 1)]);
+      }
+      await pump(tester, size);
+      expect(tester.takeException(), isNull);
+      expect(find.text('+ ${40 - TvRules.maxPerColumn} autres'), findsOneWidget);
+      await tester.pump(TvRules.refreshEvery);
+    });
+  }
+
   testWidgets('only codes are drawn — no dish names on screen', (
     WidgetTester tester,
   ) async {
