@@ -64,8 +64,11 @@ void _swallowUnreachableHubErrors() {
 /// With [KdsSurfaceArgs.tvFlag] the same binary is the dining-room TV (S6):
 /// its own store file, its own pairing, no kitchen alarm, [TvRoot] instead of
 /// [KdsRoot]. Without it, the kitchen board starts exactly as before.
-/// How long a board keeps finished orders (owner, 2026-12-09: 2 days).
-const Duration kdsSettledHistory = Duration(hours: 48);
+/// How long a board keeps an order after it FINISHED (owner, 2026-12-09:
+/// clean as soon as finished and sent). Finished orders are never on a lane
+/// or a TV column (both read `openOrders()`); the 2 h only let a board that
+/// was off the wifi learn that an order ended. Live orders are never touched.
+const Duration kdsSettledHistory = Duration(hours: 2);
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -93,6 +96,9 @@ Future<void> main(List<String> args) async {
     try {
       final int gone = store.pruneSettledOrders(
         olderThan: DateTime.now().toUtc().subtract(kdsSettledHistory),
+        envelopesOlderThan: DateTime.now().toUtc().subtract(
+          const Duration(days: 2),
+        ),
       );
       if (gone > 0) {
         debugPrint('[Store] cleaned $gone settled order(s)');
@@ -104,7 +110,7 @@ Future<void> main(List<String> args) async {
   }
 
   cleanSettled();
-  Timer.periodic(const Duration(hours: 1), (_) => cleanSettled());
+  Timer.periodic(const Duration(minutes: 15), (_) => cleanSettled());
 
   // The Écran cuisine is always the « Cuisine » view — no picker on a TV.
   if (surface == KdsSurface.kitchenTv) {

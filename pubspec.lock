@@ -681,8 +681,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/pos_cloud"
-      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
-      resolved-ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
+      ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
+      resolved-ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
       url: "https://github.com/bej-hooj/timmaeat-app-flutter.git"
     source: git
     version: "0.1.0"
@@ -690,8 +690,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/pos_core"
-      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
-      resolved-ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
+      ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
+      resolved-ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
       url: "https://github.com/bej-hooj/timmaeat-app-flutter.git"
     source: git
     version: "0.1.0"
@@ -699,8 +699,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/pos_link"
-      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
-      resolved-ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
+      ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
+      resolved-ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
       url: "https://github.com/bej-hooj/timmaeat-app-flutter.git"
     source: git
     version: "0.1.0"
@@ -708,8 +708,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/pos_link_flutter"
-      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
-      resolved-ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
+      ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
+      resolved-ref: "0134ef411017bc7c95ee603c5a048de01ede254d"
       url: "https://github.com/bej-hooj/timmaeat-app-flutter.git"
     source: git
     version: "0.1.0"

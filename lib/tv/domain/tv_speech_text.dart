@@ -8,14 +8,49 @@ abstract final class TvSpeechText {
   /// synthesizer say them one by one, with a clear pause, instead of « ad
   /// quarante-cinq » (commas were too short — owner, 2026-11-27). Spaces and
   /// dashes in a label are dropped.
+  /// The code as the voice must SAY it, one character at a time.
+  ///
+  /// ⚠ Letters are written as their French NAMES, never as « M. »: a French
+  /// voice reads a capital and a full stop as an abbreviation, so « W6M6 »
+  /// came out as « W 6 Monsieur 6 » (owner, 2026-12-09). The same trap
+  /// waits on « S. » (Saint), « N. », « P. »… Commas, not full stops,
+  /// separate the characters.
   static String spell(String label) => label
       .toUpperCase()
       .split('')
       .where((String c) => c.trim().isNotEmpty && c != '-')
-      .map((String c) => '$c.')
-      .join(' ');
+      .map((String c) => _letterNames[c] ?? c)
+      .join(', ');
 
-  /// « Commande A. D. 4. 5. en préparation. Je répète : A. D. 4. 5. »
+  static const Map<String, String> _letterNames = <String, String>{
+    'A': 'a',
+    'B': 'bé',
+    'C': 'cé',
+    'D': 'dé',
+    'E': 'eu',
+    'F': 'èf',
+    'G': 'gé',
+    'H': 'ache',
+    'I': 'i',
+    'J': 'ji',
+    'K': 'ka',
+    'L': 'èl',
+    'M': 'èm',
+    'N': 'èn',
+    'O': 'o',
+    'P': 'pé',
+    'Q': 'ku',
+    'R': 'èr',
+    'S': 'èss',
+    'T': 'té',
+    'U': 'u',
+    'V': 'vé',
+    'W': 'double vé',
+    'X': 'ixe',
+    'Y': 'i grec',
+    'Z': 'zèd',
+  };
+
   static String preparing(TvTicket ticket, TvPhrases phrases) {
     final String code = spell(ticket.label);
     return _cap('${phrases.preparing(code)} ${phrases.repeat(code)}');
