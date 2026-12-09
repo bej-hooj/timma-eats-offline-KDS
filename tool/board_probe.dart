@@ -39,8 +39,15 @@ Future<void> main(List<String> args) async {
   }
   final String host = args[0];
   final int port = int.tryParse(args[1]) ?? 8801;
-  final String code = args[2];
+  // `tap` pairs with NO code: the request appears on the borne beside
+  // *Accepter*, exactly like « Apparier en un geste » on a real cuisine.
+  final String? code = args[2] == 'tap' ? null : args[2];
   final bool advance = args.contains('--advance');
+  final String label = args
+          .where((String a) => a.startsWith('--label='))
+          .map((String a) => a.substring('--label='.length))
+          .firstOrNull ??
+      'Sonde cuisine';
 
   // Which restaurant is this kiosk? The board must know before it pairs, and
   // `/health` is where a hand-paired board learns it.
@@ -53,16 +60,32 @@ Future<void> main(List<String> args) async {
     deviceId: PosIds.newDeviceId(),
     branchId: branchId,
     role: PosDeviceRole.kds,
-    label: 'Sonde cuisine',
+    label: label,
   );
   store.writeIdentity(identity);
 
   stdout.writeln('pairing: ${identity.deviceId}');
-  final PairingResult pairing = await LanPairingClient.pair(
-    endpoint: HubEndpoint(host: host, port: port),
-    identity: identity,
-    code: code,
-  );
+  // With `tap`, wait for a pairing window to be open on the borne and for a
+  // manager to accept, retrying quietly while none is open.
+  PairingResult? paired;
+  while (paired == null) {
+    try {
+      paired = await LanPairingClient.pair(
+        endpoint: HubEndpoint(host: host, port: port),
+        identity: identity,
+        code: code,
+        onAwaitingApproval: (String digits) =>
+            stdout.writeln('waiting: accept on the borne — $digits'),
+      );
+    } on Object catch (error) {
+      if (code != null) {
+        rethrow;
+      }
+      stdout.writeln('retry  : ${error.runtimeType}');
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+  }
+  final PairingResult pairing = paired;
   stdout.writeln(
     'paired : hub=${pairing.hubDeviceId} label=${pairing.hubLabel}',
   );

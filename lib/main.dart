@@ -64,6 +64,9 @@ void _swallowUnreachableHubErrors() {
 /// With [KdsSurfaceArgs.tvFlag] the same binary is the dining-room TV (S6):
 /// its own store file, its own pairing, no kitchen alarm, [TvRoot] instead of
 /// [KdsRoot]. Without it, the kitchen board starts exactly as before.
+/// How long a board keeps finished orders (owner, 2026-12-09: 2 days).
+const Duration kdsSettledHistory = Duration(hours: 48);
+
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   TimeUtil.init();
@@ -82,6 +85,27 @@ Future<void> main(List<String> args) async {
   final PosStore store = SqlitePosStore.open(
     '${dir.path}/${KdsSurfaceArgs.storeFileName(surface)}',
   );
+  // ⛔ **The board's own history is cleaned too** (owner, 2026-12-09: « 2
+  // jours aussi »). A merge never deletes, so every order the borne ever sent
+  // stayed in this file for good. Only FINISHED orders older than 48 h with no
+  // unsent intent are removed — see `PosStore.pruneSettledOrders`.
+  void cleanSettled() {
+    try {
+      final int gone = store.pruneSettledOrders(
+        olderThan: DateTime.now().toUtc().subtract(kdsSettledHistory),
+      );
+      if (gone > 0) {
+        debugPrint('[Store] cleaned $gone settled order(s)');
+      }
+    } on Object {
+      // Housekeeping. A failed clean must never take a board down.
+      debugPrint('[Store] settled-order clean failed');
+    }
+  }
+
+  cleanSettled();
+  Timer.periodic(const Duration(hours: 1), (_) => cleanSettled());
+
   // The Écran cuisine is always the « Cuisine » view — no picker on a TV.
   if (surface == KdsSurface.kitchenTv) {
     store.writeMeta(KdsViewController.metaKey, KdsView.kitchen);
